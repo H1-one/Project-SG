@@ -1,0 +1,352 @@
+/* =========================================================
+   1. 폰트 및 기본 페이지 설정
+   ========================================================= */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+body {
+    font-family: 'Pretendard', sans-serif;
+    background-color: #ffffff; 
+    margin: 0;
+    padding: 0; 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* 웹 화면에서는 최대 A3 사이즈로 중앙 정렬 */
+.a3-canvas {
+    width: 100%;
+    min-height: 100vh;
+    background: white;
+    box-sizing: border-box;
+    padding: 20px 25mm 30px 25mm; /* 좌우 2.5cm(25mm)로 여백을 줄여 내부 공간 확보 */
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+/* =========================================================
+   2. 상단 헤더 (타이틀, 대표이사, 통계표)
+   ========================================================= */
+.top-header-area {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3mm;
+    border-bottom: 2px solid #1e293b;
+    padding-bottom: 2mm;
+    width: 100%;
+    flex-shrink: 0;
+    position: relative;
+}
+
+/* 타이틀 */
+.header-title { text-align: left; }
+.header-title h1 { margin: 0; font-size: 26pt; color: #0f172a; letter-spacing: 0.5px; font-weight: 900; }
+
+/* 대표이사 카드 (정중앙 절대 위치) */
+.ceo-wrapper {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    z-index: 10;
+}
+.ceo-card {
+    background: #0f172a; 
+    color: white;
+    border-radius: 4px;
+    padding: 8px 24px; 
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+.ceo-card .m-info { display: flex; align-items: center; gap: 10px; }
+.ceo-card .name { font-size: 14pt; font-weight: 800; letter-spacing: 1.5px; } 
+.ceo-card .pos { font-size: 11pt; color: #94a3b8; font-weight: 700; } 
+.ceo-card .corp-ceo { background: #f8fafc; color: #0f172a; font-size: 8.5pt; font-weight: 800; padding: 3px 6px; border-radius: 2px; }
+
+/* 요약 통계표 */
+.summary-area {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+.summary-subtitle { font-size: 8pt; color: #475569; font-weight: 600; letter-spacing: 0.5px; }
+.summary-table {
+    border-collapse: collapse;
+    font-size: 7.5pt;
+    background: white;
+    border: 1.5px solid #334155;
+    min-width: 135mm;
+}
+.summary-table th, .summary-table td { border: 1px solid #cbd5e1; padding: 3px 8px; text-align: center; }
+.summary-table th { background: #f1f5f9; color: #1e293b; font-weight: 700; }
+.summary-table .total-row { background: #f8fafc; font-weight: 700; }
+
+.tree-line {
+    background-color: #64748b;
+}
+
+/* 3-1. 부문 (Sector) */
+.sector {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #94a3b8;
+    border-radius: 3px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    flex: 1; 
+}
+/* 설계사업부문은 다른 부문보다 가로 공간을 약간만 더 차지하도록 설정 (1.6배 -> 1.4배) */
+.sector.sector-wide {
+    flex: 1.4;
+}
+.sector-header {
+    color: #ffffff;
+    text-align: center;
+    padding: 4px; /* 여백 확대 */
+    font-size: 11pt; /* 글자 크기 확대 (기존 9.5pt) */
+    font-weight: 700;
+    letter-spacing: 0px;
+    white-space: nowrap;
+}
+.sector-body {
+    display: flex;
+    gap: 0; /* 축소 (완전히 붙임) */
+    padding: 0; /* 축소 (완전히 붙임) */
+    flex: 1;
+    background: #f8fafc;
+    flex-direction: column; 
+}
+/* 설계사업부문 내부의 본부(division)들은 가로 2열로 배치 */
+.sector.sector-wide .sector-body {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    padding: 0; /* 여백 제거 */
+}
+
+/* 경영총괄부문 내부의 본부(division)들은 가로로 배치 (내용물 너비만큼만 차지) */
+.sector.sector-staff .sector-body {
+    display: flex;
+    flex-direction: row;
+    gap: 1px;
+    padding: 0;
+}
+.sector.sector-staff .division {
+    flex: 0 0 auto;
+}
+
+/* 경영총괄부문 내부 본부의 팀(team)들도 가로로 배치 (내용물 너비만큼만 차지) */
+.sector.sector-staff .division-body {
+    display: flex;
+    flex-direction: row;
+    gap: 1px;
+}
+.sector.sector-staff .team {
+    flex: 0 0 auto;
+}
+
+/* 감리사업부문 내부 본부의 팀(team)들은 2열로 배치 */
+.sector.sector-gamri .division-body {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 1px;
+    justify-content: center;
+}
+
+/* 설계사업부문 내부 본부의 팀(team)들은 최대 3열로 배치 (팀이 더 많으면 자동 줄바꿈) */
+.sector.sector-design .division-body {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    gap: 1px;
+    justify-content: center;
+}
+
+/* 부문 헤더 인원 통계 뱃지 */
+.header-stat-badges { margin-top: 3px; display: flex; justify-content: center; gap: 4px; }
+.header-stat-badge { font-size: 7.5pt; font-weight: 800; padding: 2px 4px; border-radius: 2px; display: inline-flex; align-items: center; line-height: 1; box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
+.header-stat-badge.a { background: #e0f2fe; color: #0284c7; }
+.header-stat-badge.b { background: #f1f5f9; color: #475569; }
+.header-stat-badge.c { background: #fef3c7; color: #b45309; }
+
+/* 3-2. 본부 (Division) */
+.division {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    background: #ffffff;
+}
+.division-header {
+    color: #ffffff;
+    text-align: center;
+    padding: 3px;
+    font-size: 9pt; /* 기존 8pt */
+    font-weight: 700;
+    white-space: nowrap;
+}
+.division-body {
+    display: flex;
+    flex-direction: column; 
+    gap: 1px; /* 축소 */
+    padding: 1px; /* 축소 */
+    flex: 1;
+    background: #f1f5f9;
+}
+
+/* 3-3. 팀 (Team) */
+.team {
+    background: white;
+    border: 1px solid #e2e8f0; 
+    border-radius: 2px;
+    display: flex;
+    flex-direction: column;
+}
+.team-header {
+    background: #e2e8f0; 
+    color: #334155; 
+    font-size: 8pt; /* 기존 7pt */
+    font-weight: 700;
+    text-align: center;
+    padding: 2.5px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+.team-members {
+    display: flex;
+    flex-direction: column;
+}
+
+/* =========================================================
+   4. 공통 사원 카드 스타일 (본사)
+   ========================================================= */
+.hq-member {
+    display: flex;
+    justify-content: flex-start;
+    gap: 4px;
+    align-items: center;
+    padding: 2.5px 6px; 
+    font-size: 8pt; /* 전체 글꼴 확대 */
+    border: 1px solid transparent;
+    border-left: 3px solid transparent;
+    color: #1e293b;
+    background: white;
+    white-space: nowrap;
+}
+
+.leader-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left-width: 3px; /* 모든 리더 카드의 막대기를 3px로 통일 */
+    border-radius: 2px;
+    margin: 0;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+}
+.leader-card.sector-head { border-left-style: solid; background: #f8fafc; margin: 0; border-bottom: none; justify-content: center; }
+.leader-card.division-head { border-left-style: solid; margin: 0; justify-content: center; }
+.leader-card.team-head { border-left-style: solid; background: #f8fafc; margin: 0; }
+
+.leader-card.sector-head .phone,
+.leader-card.division-head .phone {
+    margin-left: 10px; /* 우측 끝 대신 조금만 띄워서 중앙 집중 */
+}
+
+.hq-member .m-info { display: flex; align-items: center; gap: 2px; }
+.hq-member .name { font-weight: 700; font-size: 8pt; letter-spacing: 0.5px; display: inline-block; width: 34px; text-align: center; flex-shrink: 0; white-space: nowrap; }
+.hq-member .pos { color: #64748b; font-size: 7.5pt; font-weight: 500; display: inline-block; width: auto; min-width: 28px; text-align: left; flex-shrink: 0; white-space: nowrap; letter-spacing: -0.5px; }
+.hq-member .phone { font-family: monospace; color: #475569; font-weight: 600; font-size: 8pt; letter-spacing: 0px; white-space: nowrap; margin-left: auto; }
+
+/* 직책 뱃지 스타일 */
+.role-badge {
+    background: #cbd5e1;
+    color: #0f172a;
+    padding: 1.5px 4px;
+    border-radius: 2px;
+    font-size: 7pt;
+    font-weight: 800;
+    margin-left: 0px;
+    display: inline-block;
+    white-space: nowrap;
+}
+.role-badge.leader {
+    background: #1e293b;
+    color: #f8fafc;
+}
+.role-badge.sector-leader { background: #1e3a8a; color: white; }
+.role-badge.div-leader { background: #3b82f6; color: white; }
+.role-badge.team-leader { background: #dbeafe; color: #1e3a8a; }
+
+/* 법인 뱃지 (세통: corp-a, 세영: corp-b, 케이탑: corp-c) */
+.corp { font-size: 6pt; font-weight: 800; padding: 0.5px 1.5px; border-radius: 1px; display: inline-block; border: 1px solid transparent; width: auto; text-align: center; flex-shrink: 0; box-sizing: border-box; white-space: nowrap; letter-spacing: -0.5px; }
+.corp-a { background: #e0f2fe; color: #0284c7; border-color: #bae6fd; }
+.corp-b { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+.corp-c { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+
+/* =========================================================
+   5. 하단 현장/비상근 영역 레이아웃
+   ========================================================= */
+.field-section {
+    border: 1.5px solid #64748b;
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.field-header {
+    background: #334155;
+    color: #f8fafc;
+    padding: 1px; /* 극한 축소 */
+    font-size: 8pt; /* 축소 */
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.5px;
+}
+.field-body { display: flex; flex-direction: column; height: 100%; padding: 0px; gap: 1px; }
+
+.field-group {
+    border: 1px solid #cbd5e1; background: #f8fafc; display: flex; flex-direction: column; overflow: hidden;
+    flex: 1; 
+}
+.field-group-title {
+    background: #f1f5f9; text-align: center; font-size: 7.5pt; font-weight: 700; padding: 1px; color: #1e293b; border-bottom: 1px solid #cbd5e1;
+}
+
+/* 그리드 리스트 -> 촘촘한 flex wrap으로 변경 */
+.field-list { display: flex; flex-wrap: wrap; gap: 1px; padding: 1px; align-content: start; justify-content: flex-start; }
+
+.field-member {
+    display: flex; align-items: center; justify-content: flex-start; gap: 1px; padding: 0px 2px; height: 15px; font-size: 6pt; background: white; border: 1px solid #e2e8f0; border-radius: 1px; white-space: nowrap; overflow: hidden;
+}
+.field-member .name { font-weight: 700; color: #1e293b; font-size: 6.5pt; letter-spacing: -0.5px; display: inline-block; width: auto; text-align: center; flex-shrink: 0; white-space: nowrap; }
+.field-member .pos { color: #64748b; font-size: 6pt; display: inline-block; width: auto; text-align: left; flex-shrink: 0; white-space: nowrap; letter-spacing: -1px; }
+
+.tech-badge { background: #e2e8f0; color: #334155; font-size: 6pt; padding: 0.5px 2px; border-radius: 1px; font-weight: 700; display: inline-block; text-align: center; margin-left: 1px; white-space: nowrap; letter-spacing: -0.5px; }
+
+/* 비상근 서브 그룹 분할 레이아웃 */
+.sub-group-title { background: #f8fafc; text-align: center; font-size: 7.5pt; font-weight: 700; padding: 1px; color: #334155; border-bottom: 1px solid #cbd5e1; }
+.sub-groups-container { display: flex; flex-direction: row; flex: 1; gap: 1px; padding: 1px; }
+.sub-group-col { display: flex; flex-direction: column; border-right: 1px solid #cbd5e1; flex: 1;}
+.sub-group-col:last-child { border-right: none; }
+.sub-group-list { display: grid; gap: 1px; padding: 1px; align-content: start; }
+
+/* =========================================================
+   6. 인쇄 / PDF 출력 최적화
+   ========================================================= */
+@media print {
+    @page { size: A3 landscape; margin: 0; }
+    body { margin: 0; padding: 0; background: white; }
+    .a3-canvas {
+        width: 100%; height: 100vh;
+        margin: 0; padding: 12mm 10mm;
+        box-shadow: none; border: none;
+        page-break-inside: avoid;
+    }
+}

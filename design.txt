@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>전사 조직도 - 디자인 UI 템플릿 (퍼블리싱용)</title>
+    <!-- 
+      [안티그래비티 적용 가이드]
+      1. 아래 <style> 태그 안의 내용을 안티그래비티의 Custom CSS 또는 디자인 테마에 등록합니다.
+      2. <body> 안의 HTML 구조를 참조하여 안티그래비티의 위젯(리피터, 그리드 등)을 구성합니다.
+    -->
+    <style>
+        /* =========================================================
+           1. 폰트 및 기본 페이지 설정
+           ========================================================= */
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: #cbd5e1; /* 화면 배경색 (인쇄시에는 무시됨) */
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* A3 가로 규격 캔버스 설정 (420mm x 297mm) */
+        .a3-canvas {
+            width: 420mm;
+            height: 297mm;
+            background: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            box-sizing: border-box;
+            padding: 12mm 10mm; /* A3 안전 여백 */
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden; 
+        }
+
+        /* =========================================================
+           2. 상단 헤더 (타이틀, 대표이사, 통계표)
+           ========================================================= */
+        .top-header-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3mm;
+            border-bottom: 2px solid #1e293b;
+            padding-bottom: 2mm;
+            width: 100%;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        /* 타이틀 */
+        .header-title { text-align: left; }
+        .header-title h1 { margin: 0; font-size: 26pt; color: #0f172a; letter-spacing: 0.5px; font-weight: 900; }
+
+        /* 대표이사 카드 (정중앙 절대 위치) */
+        .ceo-wrapper {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            margin: 0;
+            z-index: 10;
+        }
+        .ceo-card {
+            background: #0f172a; 
+            color: white;
+            border-radius: 4px;
+            padding: 8px 24px; 
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .ceo-card .m-info { display: flex; align-items: center; gap: 10px; }
+        .ceo-card .name { font-size: 14pt; font-weight: 800; letter-spacing: 1.5px; } 
+        .ceo-card .pos { font-size: 11pt; color: #94a3b8; font-weight: 700; } 
+        .ceo-card .corp-ceo { background: #f8fafc; color: #0f172a; font-size: 8.5pt; font-weight: 800; padding: 3px 6px; border-radius: 2px; }
+
+        /* 요약 통계표 */
+        .summary-area {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+        .summary-subtitle { font-size: 8pt; color: #475569; font-weight: 600; letter-spacing: 0.5px; }
+        .summary-table {
+            border-collapse: collapse;
+            font-size: 7.5pt;
+            background: white;
+            border: 1.5px solid #334155;
+            min-width: 135mm;
+        }
+        .summary-table th, .summary-table td { border: 1px solid #cbd5e1; padding: 3px 8px; text-align: center; }
+        .summary-table th { background: #f1f5f9; color: #1e293b; font-weight: 700; }
+        .summary-table .total-row { background: #f8fafc; font-weight: 700; }
+
+        /* =========================================================
+           3. 본사 조직도 (부문 > 본부 > 팀) 레이아웃
+           ========================================================= */
+        .hq-section {
+            flex: 1;
+            display: flex;
+            gap: 24mm; /* 부문 간의 간격 (매우 넓음) */
+            margin-bottom: 3mm;
+            min-height: 0;
+        }
+
+        /* 3-1. 부문 (Sector) */
+        .sector {
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #94a3b8;
+            border-radius: 3px;
+            overflow: hidden;
+            background: #ffffff;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            flex: 1; /* 스크립트 연동 시 비율로 조정 가능 (예: flex: 1.15) */
+        }
+        .sector-header {
+            color: #ffffff;
+            text-align: center;
+            padding: 4px;
+            font-size: 10pt;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background-color: #1e3a8a; /* JS 연동시 인라인 스타일로 덮어쓰기 권장 */
+        }
+        .sector-body {
+            display: flex;
+            gap: 1.5px; 
+            padding: 1.5px; 
+            flex: 1;
+            background: #f8fafc;
+            flex-direction: column; /* row or column */
+        }
+
+        /* 부문 헤더 인원 통계 뱃지 */
+        .header-stat-badges { margin-top: 3.5px; display: flex; justify-content: center; gap: 4px; }
+        .header-stat-badge { font-size: 6.5pt; font-weight: 800; padding: 1.5px 4.5px; border-radius: 3px; display: inline-flex; align-items: center; line-height: 1; box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
+        .header-stat-badge.a { background: #e0f2fe; color: #0284c7; }
+        .header-stat-badge.b { background: #f1f5f9; color: #475569; }
+        .header-stat-badge.c { background: #fef3c7; color: #b45309; }
+
+        /* 3-2. 본부 (Division) */
+        .division {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            border: 1px solid #cbd5e1;
+            border-radius: 2px;
+            background: #ffffff;
+        }
+        .division-header {
+            color: #ffffff;
+            text-align: center;
+            padding: 3px;
+            font-size: 8.5pt;
+            font-weight: 700;
+            background-color: #3b82f6; /* JS 연동시 덮어쓰기 */
+        }
+        .division-body {
+            display: flex;
+            flex-direction: column; /* grid 사용시 클래스 변경 요망 */
+            gap: 1.5px; 
+            padding: 1.5px;
+            flex: 1;
+            background: #f1f5f9;
+        }
+
+        /* 3-3. 팀 (Team) */
+        .team {
+            background: white;
+            border: 1px solid #e2e8f0; /* JS 연동시 덮어쓰기 */
+            border-radius: 2px;
+            display: flex;
+            flex-direction: column;
+        }
+        .team-header {
+            background: #e2e8f0; /* JS 연동시 덮어쓰기 */
+            color: #334155; /* JS 연동시 덮어쓰기 */
+            font-size: 7.5pt;
+            font-weight: 700;
+            text-align: center;
+            padding: 1.5px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .team-members {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* =========================================================
+           4. 공통 사원 카드 스타일 (본사)
+           ========================================================= */
+        .hq-member {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1px 2.5px; 
+            font-size: 6.5pt;
+            border-bottom: 1px solid #f1f5f9;
+            color: #1e293b;
+            background: white;
+        }
+        .hq-member:last-child { border-bottom: none; }
+        
+        /* 리더급 모던 스타일 (테마 컬러는 인라인 style="border-left-color: ..." 로 제어) */
+        .leader-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 2px;
+            margin: 1px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+        .leader-card.sector-head { border-left-width: 4px; border-left-style: solid; background: #f8fafc; margin: 2px 1px; }
+        .leader-card.division-head { border-left-width: 3px; border-left-style: solid; margin: 1.5px 1px; }
+        .leader-card.team-head { border-left-width: 2px; border-left-style: solid; background: #f8fafc; margin: 1px; }
+
+        .hq-member .m-info { display: flex; align-items: center; gap: 2.5px; }
+        .hq-member .name { font-weight: 700; font-size: 7pt; letter-spacing: 0.5px;}
+        .hq-member .pos { color: #64748b; font-size: 6.5pt; font-weight: 500;}
+        .hq-member .phone { font-family: monospace; color: #475569; font-weight: 600; font-size: 6.5pt; letter-spacing: 0px;}
+
+        /* 법인 뱃지 */
+        .corp { font-size: 6pt; font-weight: 800; padding: 1px 2px; border-radius: 2px; display: inline-block; border: 1px solid transparent; }
+        .corp-a { background: #e0f2fe; color: #0284c7; border-color: #bae6fd; }
+        .corp-b { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+        .corp-c { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+
+        /* =========================================================
+           5. 하단 현장/비상근 영역 레이아웃
+           ========================================================= */
+        .field-section {
+            height: 112mm; 
+            border: 1.5px solid #64748b;
+            border-radius: 3px;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            flex-shrink: 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .field-header {
+            background: #334155;
+            color: #f8fafc;
+            padding: 4px;
+            font-size: 10pt;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        .field-body { display: flex; flex-direction: column; height: 100%; padding: 2px; gap: 2px; }
+        
+        .field-group {
+            border: 1px solid #cbd5e1; background: #f8fafc; display: flex; flex-direction: column; overflow: hidden;
+            flex: 1; /* 데이터에 따라 flex 비율 조정 요망 */
+        }
+        .field-group-title {
+            background: #f1f5f9; text-align: center; font-size: 8.5pt; font-weight: 700; padding: 2.5px; color: #1e293b; border-bottom: 1px solid #cbd5e1;
+        }
+
+        /* 그리드 리스트 (열 개수는 인라인 style="grid-template-columns: repeat(16, 1fr);" 로 제어) */
+        .field-list { display: grid; gap: 1.5px; padding: 2.5px; align-content: start; }
+        
+        .field-member {
+            display: flex; align-items: center; justify-content: center; gap: 2px; padding: 2px 1px; font-size: 6.5pt; background: white; border: 1px solid #e2e8f0; border-radius: 2px; white-space: nowrap; overflow: hidden;
+        }
+        .field-member .name { font-weight: 700; color: #1e293b; font-size: 7pt; letter-spacing: 0.5px;}
+        .field-member .pos { color: #64748b; font-size: 6pt; }
+
+        .tech-badge { background: #e2e8f0; color: #334155; font-size: 6pt; padding: 1.5px 3px; border-radius: 2px; font-weight: 700; display: inline-block; text-align: center; margin-left: 2px; white-space: nowrap; letter-spacing: -0.5px; }
+
+        /* 비상근 서브 그룹 분할 레이아웃 */
+        .sub-group-title { background: #f8fafc; text-align: center; font-size: 8pt; font-weight: 700; padding: 2.5px; color: #334155; border-bottom: 1px solid #cbd5e1; }
+        .sub-groups-container { display: flex; flex-direction: row; flex: 1; }
+        .sub-group-col { display: flex; flex-direction: column; border-right: 1px solid #cbd5e1; flex: 1;}
+        .sub-group-col:last-child { border-right: none; }
+        .sub-group-list { display: grid; gap: 1.5px; padding: 2.5px; align-content: start; }
+
+        /* =========================================================
+           6. 인쇄 / PDF 출력 최적화
+           ========================================================= */
+        @media print {
+            @page { size: A3 landscape; margin: 0; }
+            body { margin: 0; padding: 0; background: white; }
+            .a3-canvas {
+                width: 100%; height: 100vh;
+                margin: 0; padding: 12mm 10mm;
+                box-shadow: none; border: none;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- A3 출력 캔버스 최상위 컨테이너 -->
+    <div class="a3-canvas" id="orgChartCanvas">
+        
+        <!-- [상단 영역] 타이틀, 대표이사, 통계표 -->
+        <div class="top-header-area">
+            <div class="header-title">
+                <h1>PROJECT_SG</h1>
+            </div>
+
+            <!-- 정중앙 대표이사 -->
+            <div class="ceo-wrapper">
+                <div class="ceo-card">
+                    <div class="m-info">
+                        <span class="corp-ceo">[세A]</span> 
+                        <span class="name">김대표</span> 
+                        <span class="pos">대표이사</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 우측 통계표 -->
+            <div class="summary-area">
+                <div class="summary-subtitle">총원: 285명 (본사 81명 / 감리·면허·비상근 204명) | 범례: [세A] > [세B] > [세C]</div>
+                <table class="summary-table">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">부문</th>
+                            <th colspan="3">법인별</th>
+                            <th colspan="3">인원분포</th>
+                        </tr>
+                        <tr>
+                            <th>세A</th><th>세B</th><th>세C</th>
+                            <th>상근</th><th>비상근</th><th>계</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="text-align:left; font-weight:700; background-color:#dbeafe; color:#1e293b;">경영부문</td>
+                            <td>5</td><td>3</td><td>0</td><td>8</td><td>2</td><td style="font-weight:700;">10</td>
+                        </tr>
+                        <!-- DB 연동 시 Row 반복 -->
+                        <tr class="total-row">
+                            <td>총계</td>
+                            <td style="color:#0284c7;">50</td>
+                            <td style="color:#475569;">20</td>
+                            <td style="color:#b45309;">10</td>
+                            <td>60</td>
+                            <td>20</td>
+                            <td style="color:#0f172a;">80</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align:left; font-weight:700; background-color:#f1f5f9; color:#1e293b;">기타(외주)</td>
+                            <td>0</td><td>0</td><td>15</td><td>0</td><td>15</td><td style="font-weight:700;">15</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- [중단 영역] 본사 조직도 (DB 연동 시 Sector 반복) -->
+        <div class="hq-section">
+            
+            <!-- 부문(Sector) 단위 컨테이너 예시 -->
+            <div class="sector" style="flex: 1.15;">
+                <div class="sector-header" style="background-color: #1e3a8a;">
+                    <div style="margin-bottom: 2px; letter-spacing: 1px;">경영부문</div>
+                    <div class="header-stat-badges">
+                        <span class="header-stat-badge a">세A 5명</span>
+                        <span class="header-stat-badge b">세B 3명</span>
+                        <span class="header-stat-badge c">세C 0명</span>
+                    </div>
+                </div>
+                
+                <!-- 부문장 -->
+                <div class="hq-member leader-card sector-head" style="border-left-color: #1e3a8a; background-color: #eff6ff;">
+                    <div class="m-info">
+                        <span class="corp corp-a">[세A]</span> 
+                        <span class="name" style="font-size:7.5pt;">홍길동</span> 
+                        <span class="pos" style="background:#1e3a8a; color:white; padding:1.5px 4px; border-radius:3px; font-size:6pt; font-weight:700; line-height:1;">부문장</span>
+                    </div>
+                    <div class="phone">1234-5678</div>
+                </div>
+
+                <div class="sector-body" style="flex-direction: column;">
+                    <!-- 본부(Division) 단위 컨테이너 예시 -->
+                    <div class="division">
+                        <div class="division-header" style="background-color: #3b82f6;">경영총괄본부 (11명)</div>
+                        
+                        <!-- 본부장 -->
+                        <div class="hq-member leader-card division-head" style="border-left-color: #3b82f6;">
+                            <div class="m-info">
+                                <span class="corp corp-a">[세A]</span> 
+                                <span class="name" style="font-size:7pt;">김본부</span> 
+                                <span class="pos" style="background:#3b82f6; color:white; padding:1px 3.5px; border-radius:2px; font-size:6pt; font-weight:700; line-height:1;">본부장</span>
+                            </div>
+                            <div class="phone">1111-2222</div>
+                        </div>
+
+                        <div class="division-body">
+                            <!-- 팀(Team) 단위 컨테이너 예시 -->
+                            <div class="team" style="border-color: #dbeafe;">
+                                <div class="team-header" style="background-color: #dbeafe; color: #1e3a8a; border-bottom-color: #dbeafe;">인사총무팀 (4명)</div>
+                                <div class="team-members">
+                                    <!-- 팀장 -->
+                                    <div class="hq-member leader-card team-head" style="border-left-color: #dbeafe;">
+                                        <div class="m-info">
+                                            <span class="corp corp-a">[세A]</span> 
+                                            <span class="name">이팀장</span> 
+                                            <span class="pos" style="background:#dbeafe; color:#1e3a8a; padding:1px 3px; border-radius:2px; font-size:6pt; font-weight:700; line-height:1;">팀장</span>
+                                        </div>
+                                        <div class="phone">3333-4444</div>
+                                    </div>
+                                    <!-- 일반 팀원 -->
+                                    <div class="hq-member">
+                                        <div class="m-info"><span class="corp corp-b">[세B]</span> <span class="name">박사원</span> <span class="pos">사원</span></div>
+                                        <div class="phone">5555-6666</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- // 팀 종료 -->
+                        </div>
+                    </div>
+                    <!-- // 본부 종료 -->
+                </div>
+            </div>
+            <!-- // 부문 종료 -->
+            
+            <!-- 추가 부문들은 안티그래비티 Repeater 위젯을 통해 위 HTML 블록을 반복 생성 -->
+
+        </div>
+
+        <!-- [하단 영역] 현장/비상근 조직도 -->
+        <div class="field-section">
+            <div class="field-header">감리[현장/대기] · 면허유지 · 비상근 인원 현황 (총 204명)</div>
+            <div class="field-body">
+                
+                <!-- 단일 필드 그룹 (예: 현장, 대기, 면허) -->
+                <div class="field-group" style="flex: 80;">
+                    <div class="field-group-title">감리 [현장] (80명)</div>
+                    <!-- grid-template-columns 로 열 개수 조절 -->
+                    <div class="field-list" style="grid-template-columns: repeat(16, 1fr);">
+                        <div class="field-member">
+                            <span class="corp corp-a">[세A]</span>
+                            <span class="name">김현장</span>
+                            <span class="pos">소장</span>
+                            <!-- 면허 그룹일 경우 아래 뱃지 표시 -->
+                            <!-- <span class="tech-badge">도로</span> -->
+                        </div>
+                        <!-- 안티그래비티 연동시 반복 생성 구역 -->
+                    </div>
+                </div>
+
+                <!-- 서브 그룹 분할 필드 (예: 비상근) -->
+                <div class="field-group" style="flex: 35;">
+                    <div class="field-group-title">비상근 인원 (35명)</div>
+                    <div class="sub-groups-container">
+                        
+                        <div class="sub-group-col" style="flex: 10;">
+                            <div class="sub-group-title" style="border-top:none;">경영부문 비상근 (10명)</div>
+                            <div class="sub-group-list" style="grid-template-columns: repeat(5, 1fr);">
+                                <div class="field-member">
+                                    <span class="corp corp-b">[세B]</span>
+                                    <span class="name">최고문</span>
+                                    <span class="pos">고문/자문</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 추가 서브 그룹 컬럼들 반복 -->
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

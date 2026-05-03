@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>전사 조직도 - A3 출력용</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- A3 출력 캔버스 최상위 컨테이너 -->
+    <div class="a3-canvas" id="orgChartCanvas">
+        
+        <!-- [상단 영역] 타이틀, 대표이사, 통계표 -->
+        <div class="top-header-area">
+            <div class="header-title">
+                <h1>전사 조직도</h1>
+            </div>
+
+            <!-- 정중앙 대표이사 영역 -->
+            <div class="ceo-wrapper" id="ceo-container">
+                <!-- JS에서 채움 -->
+            </div>
+
+            <!-- 우측 통계표 -->
+            <div class="summary-area" id="summary-container">
+                <!-- JS에서 채움 -->
+            </div>
+        </div>
+
+        <!-- [중단 영역] 본사 조직도 (부문 반복) -->
+        <div class="hq-section" id="hq-container">
+            <!-- JS에서 채움 -->
+        </div>
+
+        <!-- [하단 영역] 현장/비상근 조직도 -->
+        <div class="field-section">
+            <div class="field-header" id="field-header-title">감리[현장/대기/자격] · 비상근 인원 현황</div>
+            <div class="field-body" id="field-container">
+                <!-- JS에서 채움 -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 데이터 스크립트 연결 -->
+    <script src="script.js"></script>
+</body>
+</html>
